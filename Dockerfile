@@ -14,13 +14,11 @@ RUN npm install
 COPY . .
 
 # Expose the port the app runs on
-EXPOSE 3000
+EXPOSE 4000
 
-# Define environment variables for database connection
+# Define environment variables for database host and port
 ENV DB_HOST=localhost
-ENV DB_USER=root
-ENV DB_PASSWORD=
-ENV DB_NAME=my_app_db
+ENV PORT=4000
 
 # Start the application
 CMD ["node", "src/app.js"]

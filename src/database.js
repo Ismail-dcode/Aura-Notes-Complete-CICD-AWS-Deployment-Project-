@@ -2,13 +2,13 @@
 const mysql = require('mysql2/promise');  // Note: promise-based MySQL library
 
 // Define database name
-const dbName = process.env.DB_NAME || 'my_app_db';
+const dbName = 'my_app_db';
 
-// Define database configuration (includes database name so pool connections auto-select it)
+// Define database configuration (only host uses process.env.DB_HOST)
 const dbConfig = {
     host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'admin',
-    password: process.env.DB_PASSWORD || '',
+    user: 'admin',
+    password: 'hash1234',
     database: dbName,
     connectionLimit: 10,  // Number of connections allowed at a time
 };
@@ -39,11 +39,20 @@ async function setupDatabase() {
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 title VARCHAR(255) NOT NULL,
                 content TEXT NOT NULL,
+                category VARCHAR(50) DEFAULT 'General',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         `;
         await connection.query(createTableQuery);
-        console.log('Table "notes" is ready.');
+
+        // Ensure category column exists for existing databases
+        try {
+            await connection.query(`ALTER TABLE notes ADD COLUMN category VARCHAR(50) DEFAULT 'General'`);
+        } catch (colErr) {
+            // Column already exists or table altered - safe to ignore duplicate column error
+        }
+
+        console.log('Table "notes" is ready with category column.');
 
         // Release the connection back to the pool
         connection.release();

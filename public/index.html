@@ -3,28 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AuraNotes — Minimalist Note Taking</title>
-    <!-- Inter Font from Google Fonts -->
+    <title>AuraNotes — Workspace & Notes Manager</title>
+    <!-- Inter & Plus Jakarta Sans from Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <div class="app-background">
+        <div class="glow-sphere sphere-1"></div>
+        <div class="glow-sphere sphere-2"></div>
+    </div>
+
     <div class="app-container">
         <!-- Header -->
         <header class="app-header">
-            <div class="logo-area">
-                <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <h1>AuraNotes</h1>
+            <div class="brand-group">
+                <div class="logo-badge">
+                    <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">AuraNotes <span class="badge-pro">PRO</span></h1>
+                    <p class="brand-subtitle">Organize your thoughts into structured categories</p>
+                </div>
             </div>
-            <div class="search-container">
-                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <input type="text" id="searchInput" placeholder="Search notes..." autocomplete="off">
+
+            <div class="header-actions">
+                <div class="search-container">
+                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search notes, tags..." autocomplete="off">
+                </div>
             </div>
         </header>
 
@@ -33,36 +46,151 @@
             <!-- Add Note Section -->
             <section class="editor-section">
                 <form id="noteForm" class="glass-panel editor-card">
-                    <input type="text" id="noteTitle" name="title" placeholder="Title" required autocomplete="off">
-                    <textarea id="noteContent" name="content" placeholder="Take a note..." rows="3" required></textarea>
+                    <div class="editor-header">
+                        <input type="text" id="noteTitle" name="title" placeholder="Note Title..." required autocomplete="off">
+                    </div>
+                    
+                    <div class="category-selector-wrapper">
+                        <label class="field-label">Category:</label>
+                        <div class="category-pills">
+                            <label class="category-pill pill-work">
+                                <input type="radio" name="category" value="Work" checked>
+                                <span class="pill-badge">💼 Work</span>
+                            </label>
+                            <label class="category-pill pill-personal">
+                                <input type="radio" name="category" value="Personal">
+                                <span class="pill-badge">👤 Personal</span>
+                            </label>
+                            <label class="category-pill pill-article">
+                                <input type="radio" name="category" value="Article">
+                                <span class="pill-badge">📄 Article</span>
+                            </label>
+                            <label class="category-pill pill-general">
+                                <input type="radio" name="category" value="General">
+                                <span class="pill-badge">📌 General</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <textarea id="noteContent" name="content" placeholder="Write your note content here..." rows="3" required></textarea>
+                    
                     <div class="editor-actions">
                         <button type="submit" class="btn-primary">
-                            <span>Save Note</span>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="btn-icon">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
+                            <span>Save Note</span>
                         </button>
                     </div>
                 </form>
             </section>
 
-            <!-- Notes Grid -->
+            <!-- Category Tabs & Notes Grid Section -->
             <section class="notes-section">
-                <div class="section-header">
-                    <h2>Your Notes</h2>
-                    <span id="noteCount" class="badge">0 notes</span>
+                <div class="section-top-bar">
+                    <!-- Category Tabs Navigation -->
+                    <nav class="category-tabs">
+                        <button class="tab-btn active" data-category="all">
+                            <span>All Notes</span>
+                            <span id="tabCountAll" class="tab-count">0</span>
+                        </button>
+                        <button class="tab-btn tab-work" data-category="Work">
+                            <span>💼 Work</span>
+                            <span id="tabCountWork" class="tab-count">0</span>
+                        </button>
+                        <button class="tab-btn tab-personal" data-category="Personal">
+                            <span>👤 Personal</span>
+                            <span id="tabCountPersonal" class="tab-count">0</span>
+                        </button>
+                        <button class="tab-btn tab-article" data-category="Article">
+                            <span>📄 Article</span>
+                            <span id="tabCountArticle" class="tab-count">0</span>
+                        </button>
+                        <button class="tab-btn tab-general" data-category="General">
+                            <span>📌 General</span>
+                            <span id="tabCountGeneral" class="tab-count">0</span>
+                        </button>
+                    </nav>
+
+                    <div class="notes-meta">
+                        <span id="activeTabName" class="active-tab-title">Showing All Notes</span>
+                        <span id="noteCount" class="badge">0 notes</span>
+                    </div>
                 </div>
+
+                <!-- Notes Grid -->
                 <div id="notesGrid" class="notes-grid">
-                    <!-- Notes cards will be injected dynamically -->
+                    <!-- Notes cards injected dynamically -->
                 </div>
+
+                <!-- Empty State -->
                 <div id="emptyState" class="empty-state">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="empty-icon">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                    </svg>
-                    <p>No notes found. Create one above to get started!</p>
+                    <div class="empty-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="empty-icon">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                        </svg>
+                    </div>
+                    <h3 id="emptyTitle">No notes in this category</h3>
+                    <p id="emptySubtitle">Create a new note above and assign it to this tab!</p>
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- Edit Note Modal -->
+    <div id="editModal" class="modal-backdrop">
+        <div class="glass-panel modal-card">
+            <div class="modal-header">
+                <h3>Edit Note</h3>
+                <button id="closeModalBtn" class="btn-close">&times;</button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editNoteId">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="editTitle">Title</label>
+                        <input type="text" id="editTitle" required autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Category</label>
+                        <div class="category-pills">
+                            <label class="category-pill pill-work">
+                                <input type="radio" name="editCategory" value="Work">
+                                <span class="pill-badge">💼 Work</span>
+                            </label>
+                            <label class="category-pill pill-personal">
+                                <input type="radio" name="editCategory" value="Personal">
+                                <span class="pill-badge">👤 Personal</span>
+                            </label>
+                            <label class="category-pill pill-article">
+                                <input type="radio" name="editCategory" value="Article">
+                                <span class="pill-badge">📄 Article</span>
+                            </label>
+                            <label class="category-pill pill-general">
+                                <input type="radio" name="editCategory" value="General">
+                                <span class="pill-badge">📌 General</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editContent">Content</label>
+                        <textarea id="editContent" rows="4" required></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="cancelEditBtn" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="btn-icon">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Update Note</span>
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- Toast Notifications Container -->
