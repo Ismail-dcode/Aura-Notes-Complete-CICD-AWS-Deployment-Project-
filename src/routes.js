@@ -1,32 +1,25 @@
 // src/routes.js
 const express = require('express');
 const router = express.Router();
-const db = require('./database');
+const db = require('./database');  // Import the pool
 
 // Route to add a note
 router.post('/add', async (req, res) => {
-    const title = req.body.title ? String(req.body.title).trim() : '';
-    const content = req.body.content ? String(req.body.content).trim() : '';
-
-    if (!title || !content) {
-        return res.status(400).json({ success: false, error: 'Title and content are required fields.' });
-    }
-
+    const { title, content } = req.body;
     const query = 'INSERT INTO notes (title, content) VALUES (?, ?)';
 
     try {
-        const [result] = await db.query(query, [title, content]);
+        const [result] = await db.query(query, [title || '', content || '']);
         const insertId = result.insertId;
-        const note = { id: insertId, title, content, created_at: new Date().toISOString() };
         
         if (req.xhr || (req.headers.accept && req.headers.accept.indexOf('json') > -1)) {
-            res.json({ success: true, note });
+            res.json({ success: true, note: { id: insertId, title, content, created_at: new Date() } });
         } else {
             res.redirect('/');
         }
     } catch (err) {
-        console.error('Error inserting note:', err.message);
-        res.status(500).json({ success: false, error: 'Database operation failed' });
+        console.error('Error inserting data:', err.message);
+        res.status(500).send('Database error');
     }
 });
 
@@ -38,8 +31,8 @@ router.get('/notes', async (req, res) => {
         const [results] = await db.query(query);
         res.json(results);
     } catch (err) {
-        console.error('Error fetching notes:', err.message);
-        res.status(500).json({ success: false, error: 'Database operation failed' });
+        console.error('Error fetching data:', err.message);
+        res.status(500).send('Database error');
     }
 });
 
@@ -52,27 +45,22 @@ router.get('/contacts', async (req, res) => {
         res.json(results);
     } catch (err) {
         console.error('Error fetching compatibility data:', err.message);
-        res.status(500).json({ success: false, error: 'Database operation failed' });
+        res.status(500).send('Database error');
     }
 });
 
 // Route to delete a note by ID
 router.delete('/delete/:id', async (req, res) => {
     const { id } = req.params;
-    if (!id || isNaN(Number(id))) {
-        return res.status(400).json({ success: false, error: 'Invalid note ID parameter.' });
-    }
-
     const query = 'DELETE FROM notes WHERE id = ?';
 
     try {
         await db.query(query, [id]);
         res.json({ success: true });
     } catch (err) {
-        console.error('Error deleting note:', err.message);
-        res.status(500).json({ success: false, error: 'Database operation failed' });
+        console.error('Error deleting data:', err.message);
+        res.status(500).send('Database error');
     }
 });
 
 module.exports = router;
-

@@ -1,31 +1,26 @@
-# Use lightweight Node.js 20 Alpine base image
-FROM node:20-alpine
+# Use a Node.js base image
+FROM node:14
 
-# Set production environment
-ENV NODE_ENV=production
-
-# Set working directory
+# Set the working directory in the container
 WORKDIR /app
 
-# Copy dependency specifications first for layer caching
+# Copy package.json and package-lock.json for installing dependencies
 COPY package*.json ./
 
-# Install production dependencies reproducibly
-RUN npm ci --omit=dev
+# Install dependencies
+RUN npm install
 
-# Copy application source
-COPY --chown=node:node . .
+# Copy the rest of the application code
+COPY . .
 
-# Use non-root user for enhanced security
-USER node
+# Expose the port the app runs on
+EXPOSE 3000
 
-# Expose server port
-EXPOSE 4000
+# Define environment variables for database connection
+ENV DB_HOST=localhost
+ENV DB_USER=root
+ENV DB_PASSWORD=
+ENV DB_NAME=my_app_db
 
-# Container healthcheck targeting /health endpoint
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:4000/health || exit 1
-
-# Start application
+# Start the application
 CMD ["node", "src/app.js"]
-
