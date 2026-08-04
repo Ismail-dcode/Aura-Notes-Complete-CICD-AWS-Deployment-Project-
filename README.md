@@ -89,12 +89,11 @@ docker run -d -p 4000:4000 crud-app
 
 ---
 
-## 📷 Screenshot 1
+## 📷 Screenshot 1 – Docker Image Built Successfully
 
-> Docker image successfully built and running locally.
+![Docker Build](./images/docker-build.png)
 
-*(Insert Screenshot Here)*
-
+> Shows the Docker image created successfully and the container running locally.
 ---
 
 # Step 2 — Push Docker Image to Amazon ECR
@@ -120,12 +119,11 @@ docker push <ecr-uri>:latest
 
 ---
 
-## 📷 Screenshot 2
+## 📷 Screenshot 2 – Amazon ECR Repository
 
-> Amazon ECR repository showing the uploaded Docker image.
+![Amazon ECR](./images/ecr-repository.png)
 
-*(Insert Screenshot Here)*
-
+> Docker image successfully pushed to Amazon Elastic Container Registry (ECR).
 ---
 
 # Step 3 — Create Amazon RDS MySQL
@@ -143,12 +141,11 @@ Update the application to connect using the RDS endpoint through environment var
 
 ---
 
-## 📷 Screenshot 3
+## 📷 Screenshot 3 – Amazon RDS MySQL
 
-> Amazon RDS dashboard showing the running database instance.
+![Amazon RDS](./images/rds-instance.png)
 
-*(Insert Screenshot Here)*
-
+> Running Amazon RDS MySQL database instance used by the CRUD application.
 ---
 
 # Step 4 — Launch EC2 Using Launch Template
@@ -167,12 +164,11 @@ User Data automatically performs all deployment steps during instance launch.
 
 ---
 
-## 📷 Screenshot 4
+## 📷 Screenshot 4 – EC2 Launch Template
 
-> Launch Template configuration and running EC2 instance.
+![Launch Template](./images/launch-template.png)
 
-*(Insert Screenshot Here)*
-
+> Launch Template configured to automatically pull the Docker image from Amazon ECR and start the application.
 ---
 
 # Step 5 — Create Auto Scaling Group
@@ -189,12 +185,11 @@ Deploy instances across multiple Availability Zones.
 
 ---
 
-## 📷 Screenshot 5
+## 📷 Screenshot 5 – Auto Scaling Group
 
-> Auto Scaling Group showing healthy EC2 instances.
+![Auto Scaling Group](./images/auto-scaling-group.png)
 
-*(Insert Screenshot Here)*
-
+> Auto Scaling Group maintaining the desired number of EC2 instances across multiple Availability Zones.
 ---
 
 # Step 6 — Configure Application Load Balancer
@@ -212,12 +207,11 @@ The ALB distributes traffic evenly across all running instances.
 
 ---
 
-## 📷 Screenshot 6
+## 📷 Screenshot 6 – Application Load Balancer
 
-> Application Load Balancer with healthy targets.
+![Application Load Balancer](./images/application-load-balancer.png)
 
-*(Insert Screenshot Here)*
-
+> Application Load Balancer distributing incoming traffic across healthy EC2 instances.
 ---
 
 # Step 7 — Configure CloudWatch Scaling Policy
@@ -238,12 +232,11 @@ When CPU usage decreases, Auto Scaling removes unnecessary instances.
 
 ---
 
-## 📷 Screenshot 7
+## 📷 Screenshot 7 – CloudWatch Scaling Policy
 
-> CloudWatch alarm and Auto Scaling policy configuration.
+![CloudWatch Alarm](./images/cloudwatch-alarm.png)
 
-*(Insert Screenshot Here)*
-
+> CloudWatch Target Tracking policy configured to trigger Auto Scaling when CPU utilization exceeds 50%.
 ---
 
 # Step 8 — Verify Auto Scaling
@@ -265,15 +258,6 @@ Observe:
 - New EC2 instance launches automatically
 - ALB begins routing traffic to the new instance
 
----
-
-## 📷 Screenshot 8
-
-> Auto Scaling launching a new EC2 instance after CPU threshold is crossed.
-
-*(Insert Screenshot Here)*
-
----
 
 # 📊 High Availability Demonstration
 
