@@ -43,7 +43,7 @@ http://crud-app-alb-123456789.us-east-1.elb.amazonaws.com
 
 ## 📷 Screenshot – Application via Load Balancer
 
-![Application via ALB](./screenshots/alb-output.png)
+![Application via ALB](./images/alb-output.png)
 
 > CRUD application successfully accessed through the Application Load Balancer endpoint.
 
