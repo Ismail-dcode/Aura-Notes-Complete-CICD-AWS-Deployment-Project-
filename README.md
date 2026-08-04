@@ -27,6 +27,26 @@ Amazon CloudWatch continuously monitors CPU utilization and automatically trigge
 
 ---
 
+## 🚀 Access the Application
+
+Once the Auto Scaling Group and Application Load Balancer were configured, the application became available through the ALB DNS endpoint. The load balancer automatically distributes incoming requests across healthy EC2 instances.
+
+```text
+http://<ALB-DNS-Name>
+```
+
+Example:
+
+```text
+http://crud-app-alb-123456789.us-east-1.elb.amazonaws.com
+```
+
+## 📷 Screenshot – Application via Load Balancer
+
+![Application via ALB](./screenshots/alb-output.png)
+
+> CRUD application successfully accessed through the Application Load Balancer endpoint.
+
 # 🏗️ AWS Services Used
 
 - Amazon EC2
