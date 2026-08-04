@@ -1,244 +1,367 @@
 # 🚀 Production-Ready CRUD Application on AWS
+### EC2 Auto Scaling | Application Load Balancer | Docker | Amazon ECR | Amazon RDS MySQL | CloudWatch
 
-> A production-inspired deployment of a Dockerized CRUD Application on AWS using **Amazon ECR**, **Amazon EC2 Auto Scaling Group**, **Application Load Balancer**, and **Amazon RDS MySQL**. The application is designed to demonstrate scalability, high availability, and cloud deployment best practices.
+A highly available and scalable production-style CRUD application deployed on AWS using Docker containers running on Amazon EC2 Auto Scaling Group behind an Application Load Balancer (ALB). The application stores data in Amazon RDS MySQL and automatically scales based on CPU utilization using Amazon CloudWatch.
 
 ---
 
-## 🏗️ Architecture Diagram
+# 📌 Project Architecture
 
-The following architecture illustrates the production-inspired deployment of the Dockerized CRUD application on AWS. The application is deployed on Amazon EC2 instances managed by an Auto Scaling Group behind an Application Load Balancer, with Docker images stored in Amazon ECR and application data persisted in Amazon RDS MySQL. Amazon CloudWatch monitors CPU utilization and automatically scales the application when utilization exceeds the configured threshold, ensuring high availability and improved performance.
-
-<p align="center">
-  <img src="./images/architecture-diagram_ prod1.png" alt="CRUD Application AWS Architecture" width="100%">
+<p align="center"> 
+  <img src="./images/architecture-diagram_ prod1.png" alt="CRUD Application AWS Architecture" width="100%"> 
 </p>
-## 📖 Project Overview
 
-This project demonstrates how to deploy a containerized **Node.js CRUD Application** in a scalable AWS environment.
+# 📖 Project Overview
 
-The application is packaged using **Docker**, stored securely in **Amazon Elastic Container Registry (ECR)**, and deployed on **Amazon EC2 instances** managed by an **Auto Scaling Group (ASG)**. Traffic is distributed through an **Application Load Balancer (ALB)**, while application data is stored in **Amazon RDS MySQL**.
+This project demonstrates how a production environment is designed on AWS.
 
-To improve availability, **Amazon CloudWatch** continuously monitors CPU utilization. Whenever CPU usage exceeds **50%**, the Auto Scaling Group automatically launches a new EC2 instance, pulls the latest Docker image from Amazon ECR, and registers the instance with the Application Load Balancer to handle additional traffic.
+Instead of deploying a single EC2 instance, the application is deployed using an **Auto Scaling Group** that automatically launches or terminates EC2 instances depending on incoming traffic.
 
----
+Traffic is distributed through an **Application Load Balancer**, ensuring high availability and fault tolerance.
 
-# 🏗 Architecture Flow
+The application itself runs inside Docker containers, and container images are stored in **Amazon ECR**.
 
-```text
-                           Internet Users
-                                  │
-                                  ▼
-                    Application Load Balancer (ALB)
-                                  │
-                ┌─────────────────┴─────────────────┐
-                │                                   │
-        EC2 Instance (Docker)               EC2 Instance (Docker)
-        Availability Zone A                Availability Zone B
-                │                                   │
-                └──────── Auto Scaling Group ───────┘
-                               ▲
-                               │
-                 CloudWatch Monitoring (CPU > 50%)
-                               │
-                     Launch New EC2 Instance
-                               │
-                               ▼
-                    Pull Docker Image from ECR
+Application data is stored in **Amazon RDS MySQL**, allowing all EC2 instances to share the same database.
 
-                               │
-                               ▼
-                     Amazon RDS MySQL Database
-
-Amazon ECR
-     │
-     └──────────── Stores Docker Images
-```
+Amazon CloudWatch continuously monitors CPU utilization and automatically triggers scaling policies.
 
 ---
 
-# ☁ AWS Services Used
+# 🏗️ AWS Services Used
 
-| Service | Purpose |
-|----------|----------|
-| Amazon EC2 | Hosts Docker containers |
-| Docker | Containerizes the CRUD application |
-| Amazon ECR | Stores Docker images |
-| Application Load Balancer | Distributes incoming traffic |
-| Auto Scaling Group | Automatically scales EC2 instances |
-| Amazon RDS MySQL | Stores application data |
-| Amazon CloudWatch | Monitors CPU utilization and triggers scaling |
-| IAM | Secure access to AWS resources |
-| VPC | Provides isolated networking |
-| Security Groups | Control network traffic |
-
----
-
-# ⚙ Infrastructure Components
-
-### 🐳 Docker
-
-- Containerizes the Node.js CRUD application.
-- Ensures portability across environments.
-- Keeps application dependencies consistent.
-
-### 📦 Amazon ECR
-
-- Stores the Docker image in a private repository.
-- EC2 instances pull the latest image during deployment or scaling events.
-
-### 🖥 Amazon EC2
-
-- Hosts the Docker container.
-- Runs the CRUD application.
-- Connects securely to Amazon RDS.
-
-### 📈 Auto Scaling Group
-
-- Maintains the desired number of EC2 instances.
-- Automatically launches new instances when CPU utilization exceeds **50%**.
-- Replaces unhealthy instances automatically.
-
-### ⚖ Application Load Balancer
-
-- Receives incoming HTTP requests.
-- Performs health checks.
-- Routes traffic only to healthy EC2 instances.
-- Balances requests across multiple Availability Zones.
-
-### 🗄 Amazon RDS MySQL
-
-- Stores CRUD application data.
-- Provides managed relational database services.
-- Used as the backend database.
-
-### 📊 Amazon CloudWatch
-
-Monitors:
-
-- CPU Utilization
-- EC2 Health
-- Auto Scaling Events
-- ALB Health Checks
-
-When CPU usage exceeds **50%**, CloudWatch triggers the Auto Scaling policy.
+- Amazon EC2
+- Auto Scaling Group
+- Launch Template
+- Application Load Balancer (ALB)
+- Amazon RDS MySQL
+- Amazon ECR
+- Amazon CloudWatch
+- IAM
+- VPC
+- Public & Private Subnets
+- Security Groups
+- Docker
 
 ---
 
-# 🔄 Deployment Workflow
+# 🏛️ Architecture Flow
 
-1. Build the Docker image locally.
-2. Push the Docker image to Amazon ECR.
-3. Launch EC2 instances through the Auto Scaling Group.
-4. EC2 instances pull the Docker image from Amazon ECR.
-5. Docker starts the CRUD application.
-6. The application connects to Amazon RDS using environment variables.
-7. Users access the application through the Application Load Balancer.
-8. CloudWatch continuously monitors CPU utilization.
-9. If CPU utilization exceeds **50%**, Auto Scaling launches another EC2 instance.
-10. The new instance automatically joins the Load Balancer and starts serving requests.
+Users
+↓
+Application Load Balancer
+↓
+Auto Scaling Group
+↓
+Multiple EC2 Instances
+↓
+Docker Container
+↓
+Amazon RDS MySQL
 
----
-
-# 🔐 Security
-
-- Docker images are stored in a private Amazon ECR repository.
-- Amazon RDS is deployed in a private subnet.
-- Security Groups restrict communication between resources.
-- IAM roles provide secure AWS permissions.
-- Database credentials are passed using environment variables instead of hardcoding them.
+CloudWatch monitors CPU utilization and automatically increases or decreases the number of EC2 instances.
 
 ---
 
-# 🌍 Environment Variables
+# 🚀 Deployment Steps
+
+---
+
+# Step 1 — Build Docker Image
+
+Clone the repository
 
 ```bash
-DB_HOST=<RDS_ENDPOINT>
-DB_USER=<DATABASE_USER>
-DB_PASSWORD=<DATABASE_PASSWORD>
-DB_NAME=<DATABASE_NAME>
-PORT=4000
+git clone <repository-url>
+cd project
 ```
+
+Build Docker Image
+
+```bash
+docker build -t crud-app .
+```
+
+Test locally
+
+```bash
+docker run -d -p 4000:4000 crud-app
+```
+
+---
+
+## 📷 Screenshot 1
+
+> Docker image successfully built and running locally.
+
+*(Insert Screenshot Here)*
+
+---
+
+# Step 2 — Push Docker Image to Amazon ECR
+
+Authenticate Docker
+
+```bash
+aws ecr get-login-password --region us-east-1 \
+| docker login --username AWS --password-stdin <account>.dkr.ecr.us-east-1.amazonaws.com
+```
+
+Tag Image
+
+```bash
+docker tag crud-app:latest <ecr-uri>:latest
+```
+
+Push Image
+
+```bash
+docker push <ecr-uri>:latest
+```
+
+---
+
+## 📷 Screenshot 2
+
+> Amazon ECR repository showing the uploaded Docker image.
+
+*(Insert Screenshot Here)*
+
+---
+
+# Step 3 — Create Amazon RDS MySQL
+
+Create an Amazon RDS MySQL instance.
+
+Configure:
+
+- Database Name
+- Username
+- Password
+- Security Group
+
+Update the application to connect using the RDS endpoint through environment variables.
+
+---
+
+## 📷 Screenshot 3
+
+> Amazon RDS dashboard showing the running database instance.
+
+*(Insert Screenshot Here)*
+
+---
+
+# Step 4 — Launch EC2 Using Launch Template
+
+Create a Launch Template that includes:
+
+- Amazon Linux
+- Docker Installation
+- Docker Login
+- Pull Image from Amazon ECR
+- Run Docker Container
+- Environment Variables
+- Security Group
+
+User Data automatically performs all deployment steps during instance launch.
+
+---
+
+## 📷 Screenshot 4
+
+> Launch Template configuration and running EC2 instance.
+
+*(Insert Screenshot Here)*
+
+---
+
+# Step 5 — Create Auto Scaling Group
+
+Create an Auto Scaling Group using the Launch Template.
+
+Configuration:
+
+- Minimum Instances: 2
+- Desired Capacity: 2
+- Maximum Instances: 4
+
+Deploy instances across multiple Availability Zones.
+
+---
+
+## 📷 Screenshot 5
+
+> Auto Scaling Group showing healthy EC2 instances.
+
+*(Insert Screenshot Here)*
+
+---
+
+# Step 6 — Configure Application Load Balancer
+
+Create an Internet-facing Application Load Balancer.
+
+Configure:
+
+- Listener (HTTP :80)
+- Target Group
+- Health Check
+- Register Auto Scaling Group
+
+The ALB distributes traffic evenly across all running instances.
+
+---
+
+## 📷 Screenshot 6
+
+> Application Load Balancer with healthy targets.
+
+*(Insert Screenshot Here)*
+
+---
+
+# Step 7 — Configure CloudWatch Scaling Policy
+
+Create Target Tracking Scaling Policy.
+
+Configuration:
+
+Target CPU Utilization
+
+```
+50%
+```
+
+When CPU usage exceeds 50%, CloudWatch automatically launches a new EC2 instance.
+
+When CPU usage decreases, Auto Scaling removes unnecessary instances.
+
+---
+
+## 📷 Screenshot 7
+
+> CloudWatch alarm and Auto Scaling policy configuration.
+
+*(Insert Screenshot Here)*
+
+---
+
+# Step 8 — Verify Auto Scaling
+
+Generate CPU load on the running EC2 instance.
 
 Example:
 
 ```bash
-docker run -d \
--p 4000:4000 \
--e DB_HOST=<RDS_ENDPOINT> \
--e DB_USER=admin \
--e DB_PASSWORD=******** \
--e DB_NAME=cruddb \
-<your-ecr-image>
+sudo yum install stress -y
+
+stress --cpu 4 --timeout 300
+```
+
+Observe:
+
+- CPU utilization increases
+- CloudWatch alarm triggers
+- New EC2 instance launches automatically
+- ALB begins routing traffic to the new instance
+
+---
+
+## 📷 Screenshot 8
+
+> Auto Scaling launching a new EC2 instance after CPU threshold is crossed.
+
+*(Insert Screenshot Here)*
+
+---
+
+# 📊 High Availability Demonstration
+
+Normal Traffic
+
+```
+2 EC2 Instances Running
+```
+
+↓
+
+Traffic Spike
+
+```
+CPU > 50%
+```
+
+↓
+
+CloudWatch Alarm
+
+↓
+
+Auto Scaling Launches New Instance
+
+↓
+
+Application Load Balancer Automatically Routes Traffic
+
+↓
+
+```
+3 EC2 Instances Running
 ```
 
 ---
 
-# 📈 Auto Scaling Policy
-
-| Metric | Value |
-|----------|--------|
-| Monitoring Service | Amazon CloudWatch |
-| Scaling Trigger | CPU Utilization |
-| Threshold | 50% |
-| Action | Launch New EC2 Instance |
-| Result | Instance joins ALB automatically |
-
----
-
-# ✨ Key Features
+# 📂 Project Features
 
 - Dockerized CRUD Application
 - Amazon ECR Image Repository
-- Amazon EC2 Deployment
-- Application Load Balancer
-- Auto Scaling Group
-- Amazon RDS MySQL
+- Highly Available Infrastructure
+- Multi-AZ Deployment
+- Auto Scaling
+- Load Balancing
+- Shared Amazon RDS Database
+- Automatic Instance Recovery
 - CloudWatch Monitoring
-- Environment Variable Configuration
-- High Availability
-- Automatic Horizontal Scaling
-- Production-Inspired AWS Architecture
+- Production-Style Architecture
 
 ---
 
-# 🛠 Tech Stack
+# 🛠️ Tech Stack
 
-- Node.js
-- Express.js
-- MySQL
-- Docker
-- Amazon EC2
-- Amazon ECR
-- Amazon RDS MySQL
-- Application Load Balancer
-- Auto Scaling Group
-- Amazon CloudWatch
-- IAM
-- VPC
-- Security Groups
+| Component | Technology |
+|------------|------------|
+| Backend | Node.js |
+| Database | MySQL |
+| Containerization | Docker |
+| Container Registry | Amazon ECR |
+| Compute | Amazon EC2 |
+| Scaling | Auto Scaling Group |
+| Load Balancing | Application Load Balancer |
+| Monitoring | Amazon CloudWatch |
+| Cloud Platform | AWS |
 
 ---
 
-# 🎯 Learning Outcomes
+# 📈 Result
 
-This project helped me gain hands-on experience with:
+This project successfully demonstrates a production-ready cloud deployment where:
 
-- Docker containerization
-- Amazon ECR image management
-- Deploying applications on EC2
-- Configuring Application Load Balancers
-- Implementing Auto Scaling Groups
-- Connecting applications to Amazon RDS MySQL
-- Passing runtime configuration using environment variables
-- Monitoring infrastructure using Amazon CloudWatch
-- Designing scalable and highly available AWS architectures
+- Docker containers are automatically deployed on EC2 instances.
+- Images are securely stored in Amazon ECR.
+- Application traffic is distributed through an Application Load Balancer.
+- Data is stored centrally in Amazon RDS MySQL.
+- CloudWatch continuously monitors CPU utilization.
+- Auto Scaling automatically launches or terminates EC2 instances based on application load.
+- The architecture provides high availability, scalability, and fault tolerance.
 
 ---
 
-## ⭐ Future Improvements
+# 👨‍💻 Author
 
-- HTTPS using AWS Certificate Manager
-- Custom domain with Amazon Route 53
-- CI/CD using GitHub Actions
-- Infrastructure as Code using Terraform
-- AWS Secrets Manager for database credentials
-- Deployment on Amazon ECS or Amazon EKS
+**Shaikh Ismail Sardar**
+
+Cloud & DevOps Enthusiast
+
+GitHub: https://github.com/Ismail-dcode
+
+Portfolio: https://ismailshaikh.in
